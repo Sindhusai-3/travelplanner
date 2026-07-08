@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Explore Destinations — TravelAI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg glass-nav fixed-top" id="mainNav">
+  <div class="container-xl">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <div class="brand-icon"><i class="bi bi-airplane-fill"></i></div>
+      <span class="brand-name">TravelAI</span>
+    </a>
+    <div class="ms-auto d-flex gap-3">
+      <button class="btn-icon" id="themeToggle"><i class="bi bi-moon-stars-fill" id="themeIcon"></i></button>
+      <a href="/chat" class="btn btn-gradient btn-sm rounded-pill"><i class="bi bi-robot me-1"></i>Ask Aria</a>
+    </div>
+  </div>
+</nav>
+
+<div style="padding-top:80px;">
+  <!-- Hero -->
+  <div class="destinations-hero text-center py-5">
+    <div class="container-xl">
+      <h1 class="gradient-text display-5 fw-800">🌍 Explore Destinations</h1>
+      <p class="text-muted lead">Discover amazing places around the world, powered by AI recommendations</p>
+      <!-- Search -->
+      <div class="dest-search-bar mx-auto mt-4">
+        <div class="search-inner glass-card d-flex align-items-center gap-3">
+          <i class="bi bi-search text-muted fs-5"></i>
+          <input type="text" id="destSearch" class="form-control glass-input border-0" placeholder="Search destinations, countries, cities..." oninput="searchDestinations(this.value)"/>
+          <button class="btn btn-gradient rounded-pill px-4" onclick="loadDestinations()">Search</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-xl py-4">
+    <!-- Filters -->
+    <div class="dest-filters d-flex flex-wrap gap-3 mb-4 align-items-center">
+      <div class="filter-group">
+        <label class="text-muted small me-2">Region:</label>
+        <div class="filter-pills">
+          <button class="filter-pill active" data-continent="" onclick="setFilter('continent','',this)">All</button>
+          <button class="filter-pill" data-continent="Europe" onclick="setFilter('continent','Europe',this)">🇪🇺 Europe</button>
+          <button class="filter-pill" data-continent="Asia" onclick="setFilter('continent','Asia',this)">🌏 Asia</button>
+          <button class="filter-pill" data-continent="North America" onclick="setFilter('continent','North America',this)">🌎 Americas</button>
+          <button class="filter-pill" data-continent="Africa" onclick="setFilter('continent','Africa',this)">🌍 Africa</button>
+          <button class="filter-pill" data-continent="Oceania" onclick="setFilter('continent','Oceania',this)">🌊 Oceania</button>
+        </div>
+      </div>
+      <div class="ms-auto d-flex gap-2 align-items-center">
+        <label class="text-muted small">Sort:</label>
+        <select id="sortBy" class="form-select form-select-sm glass-input" style="width:160px;" onchange="loadDestinations()">
+          <option value="popularity_score">Most Popular</option>
+          <option value="safety_rating">Safest</option>
+          <option value="avg_budget_per_day">Budget Friendly</option>
+          <option value="name">A-Z</option>
+        </select>
+        <button class="filter-pill" id="trendingToggle" onclick="toggleTrending()">🔥 Trending</button>
+        <button class="filter-pill" id="featuredToggle" onclick="toggleFeatured()">⭐ Featured</button>
+      </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="dest-stats-bar glass-card mb-4">
+      <span id="destCount" class="text-muted small">Loading...</span>
+      <div class="ms-auto d-flex gap-4">
+        <span class="text-muted small"><i class="bi bi-star-fill text-warning me-1"></i>Safety rated</span>
+        <span class="text-muted small"><i class="bi bi-currency-dollar text-success me-1"></i>Budget info</span>
+        <span class="text-muted small"><i class="bi bi-leaf text-success me-1"></i>Eco scores</span>
+      </div>
+    </div>
+
+    <!-- Destinations Grid -->
+    <div class="row g-4" id="destinationsGrid">
+      <div class="col-12 text-center py-5">
+        <div class="loading-spinner mx-auto"></div>
+        <p class="text-muted mt-3">Loading destinations...</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="d-flex justify-content-center mt-5 gap-2" id="pagination"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const tt=document.getElementById('themeToggle'),ti=document.getElementById('themeIcon');
+let isDark=localStorage.getItem('theme')!=='light';
+function applyTheme(d){document.documentElement.setAttribute('data-theme',d?'dark':'light');ti.className=d?'bi bi-moon-stars-fill':'bi bi-sun-fill';localStorage.setItem('theme',d?'dark':'light');}
+applyTheme(isDark);tt.addEventListener('click',()=>{isDark=!isDark;applyTheme(isDark);});
+window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>50));
+
+let currentFilters={continent:'',trending:'',featured:'',sort:'popularity_score',page:1};
+const destImages={
+  'Paris':'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&h=280&fit=crop',
+  'Tokyo':'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&h=280&fit=crop',
+  'Bali':'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&h=280&fit=crop',
+  'New York City':'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=400&h=280&fit=crop',
+  'Santorini':'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=400&h=280&fit=crop',
+  'Maldives':'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=400&h=280&fit=crop',
+  'Barcelona':'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=400&h=280&fit=crop',
+  'Dubai':'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&h=280&fit=crop',
+  'India':'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&h=280&fit=crop',
+  'Cape Town':'https://images.unsplash.com/photo-1580060839134-75a5edca2e99?w=400&h=280&fit=crop',
+  'Kyoto':'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=400&h=280&fit=crop',
+  'Tbilisi':'https://images.unsplash.com/photo-1562870893-e47e71e5e2d2?w=400&h=280&fit=crop',
+  'Machu Picchu':'https://images.unsplash.com/photo-1526392060635-9d6019884377?w=400&h=280&fit=crop',
+};
+function getDestImg(name){return destImages[name]||'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=400&h=280&fit=crop';}
+
+function setFilter(key,val,btn){
+  currentFilters[key]=val;currentFilters.page=1;
+  document.querySelectorAll(`.filter-pill[data-${key}]`).forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  loadDestinations();
+}
+function toggleTrending(){
+  currentFilters.trending=currentFilters.trending?'':'true';
+  document.getElementById('trendingToggle').classList.toggle('active',!!currentFilters.trending);
+  loadDestinations();
+}
+function toggleFeatured(){
+  currentFilters.featured=currentFilters.featured?'':'true';
+  document.getElementById('featuredToggle').classList.toggle('active',!!currentFilters.featured);
+  loadDestinations();
+}
+
+let searchTimer;
+function searchDestinations(q){
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{currentFilters.search=q;currentFilters.page=1;loadDestinations();},400);
+}
+
+async function loadDestinations(){
+  const f=currentFilters;
+  const sort=document.getElementById('sortBy').value;
+  let url=`/api/destinations/?per_page=12&page=${f.page}&sort_by=${sort}`;
+  if(f.continent)url+=`&continent=${encodeURIComponent(f.continent)}`;
+  if(f.trending)url+=`&trending=${f.trending}`;
+  if(f.featured)url+=`&featured=${f.featured}`;
+  if(f.search)url+=`&search=${encodeURIComponent(f.search)}`;
+  document.getElementById('destinationsGrid').innerHTML='<div class="col-12 text-center py-5"><div class="loading-spinner mx-auto"></div><p class="text-muted mt-3">Loading...</p></div>';
+  try {
+    const res=await fetch(url);
+    const data=await res.json();
+    document.getElementById('destCount').textContent=`${data.total} destinations found`;
+    if(!data.destinations||data.destinations.length===0){
+      document.getElementById('destinationsGrid').innerHTML='<div class="col-12 text-center py-5 text-muted"><i class="bi bi-search display-4 mb-3 d-block opacity-25"></i><h5>No destinations found</h5><p>Try different search terms or filters</p></div>';return;
+    }
+    document.getElementById('destinationsGrid').innerHTML=data.destinations.map(d=>{
+      const tags=(d.tags||[]).slice(0,3).map(t=>`<span class="dest-tag">${t}</span>`).join('');
+      const stars=Math.round(d.safety_rating||5);
+      return `<div class="col-md-6 col-lg-4">
+        <div class="dest-card glass-card h-100">
+          <div class="dest-card-img">
+            <img src="${getDestImg(d.name)}" alt="${d.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1488085061387-422e29b40080?w=400&h=280&fit=crop'"/>
+            ${d.is_trending?'<span class="dest-trending-badge">🔥 Trending</span>':''}
+            ${d.is_featured?'<span class="dest-featured-badge">⭐ Featured</span>':''}
+            <div class="dest-overlay">
+              <button class="dest-plan-btn" onclick="planTrip('${d.name}')">Plan This Trip →</button>
+            </div>
+          </div>
+          <div class="dest-card-body">
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <h6 class="dest-name mb-0">${d.name}</h6>
+              <span class="dest-rating"><i class="bi bi-star-fill text-warning me-1"></i>${(d.safety_rating||5).toFixed(1)}</span>
+            </div>
+            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>${d.country} • ${d.continent||''}</small>
+            <p class="dest-desc mt-2 mb-2">${d.short_description||''}</p>
+            <div class="dest-tags">${tags}</div>
+            <div class="dest-meta mt-2">
+              <span><i class="bi bi-currency-rupee text-warning"></i>~Rs${formatRsBudget(d)}/day</span>
+              <span class="ms-auto"><i class="bi bi-calendar3 text-info me-1"></i>${d.best_time_to_visit||'Year-round'}</span>
+            </div>
+            ${d.visa_required?'<div class="mt-2"><span class="badge badge-warning-soft">🛂 Visa Required</span></div>':'<div class="mt-2"><span class="badge badge-success-soft">✅ Visa-Free (many)</span></div>'}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+    // Pagination
+    let pages='';
+    for(let i=1;i<=data.pages;i++){pages+=`<button class="btn btn-sm ${i===f.page?'btn-gradient':'btn-outline-secondary'} rounded-pill px-3" onclick="goToPage(${i})">${i}</button>`;}
+    document.getElementById('pagination').innerHTML=pages;
+  } catch(e){document.getElementById('destinationsGrid').innerHTML='<div class="col-12 text-center py-5 text-danger">Error loading destinations</div>';}
+}
+function goToPage(p){currentFilters.page=p;loadDestinations();window.scrollTo({top:0,behavior:'smooth'});}
+function planTrip(dest){window.location=`/trip-planner?dest=${encodeURIComponent(dest)}`;}
+function formatRsBudget(d){
+  const rates={INR:1,USD:83,EUR:90,GBP:105,JPY:0.56,AED:23,AUD:55,IDR:0.005,MVR:5.4,ZAR:4.6,GEL:31,PEN:22};
+  const rate=rates[d.currency]||83;
+  return Math.round((d.avg_budget_per_day||0)*rate);
+}
+loadDestinations();
+</script>
+</body>
+</html>

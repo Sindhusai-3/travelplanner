@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Travel Assistant — Aria | TravelAI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body class="chat-body">
+
+<div class="chat-layout">
+  <!-- Sidebar -->
+  <aside class="chat-sidebar glass-card" id="chatSidebar">
+    <div class="sidebar-header">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-icon sm"><i class="bi bi-airplane-fill"></i></div>
+        <span class="fw-700 text-white">TravelAI</span>
+      </div>
+      <button class="btn-icon sidebar-close d-lg-none" id="sidebarClose"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <button class="btn btn-gradient w-100 mb-3 rounded-pill" onclick="newChat()">
+      <i class="bi bi-plus-lg me-2"></i>New Conversation
+    </button>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">💡 Quick Prompts</div>
+      <div class="quick-prompt-list">
+        <button class="quick-prompt" onclick="sendQuickPrompt('Plan a 7-day trip to Japan for 2 people with a Rs250000 budget')">🗾 Japan 7-day trip</button>
+        <button class="quick-prompt" onclick="sendQuickPrompt('What are the visa requirements for a US citizen visiting Europe?')">🛂 Visa requirements</button>
+        <button class="quick-prompt" onclick="sendQuickPrompt('Create a packing checklist for a 2-week tropical vacation')">🎒 Tropical packing list</button>
+        <button class="quick-prompt" onclick="sendQuickPrompt('Find budget-friendly options for a solo backpacking trip in Southeast Asia')">💰 SEA budget travel</button>
+        <button class="quick-prompt" onclick="sendQuickPrompt('What are the safest destinations for solo female travelers in 2024?')">👩 Solo female travel</button>
+        <button class="quick-prompt" onclick="sendQuickPrompt('Plan a family vacation to Disney World with 2 kids aged 6 and 9')">🎡 Disney family trip</button>
+        <button class="quick-prompt" onclick="sendQuickPrompt('What is the carbon footprint of flying from NYC to London?')">🌿 Carbon footprint</button>
+        <button class="quick-prompt" onclick="sendQuickPrompt('Recommend hidden gems in Europe not on the typical tourist trail')">💎 European hidden gems</button>
+      </div>
+    </div>
+    <div class="sidebar-section flex-1">
+      <div class="sidebar-section-title">🕒 Recent Chats</div>
+      <div id="chatHistoryList" class="chat-history-list">
+        <div class="text-muted small text-center py-3">Loading history...</div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <a href="/" class="sidebar-link"><i class="bi bi-house me-2"></i>Home</a>
+      <a href="/dashboard" class="sidebar-link"><i class="bi bi-grid me-2"></i>Dashboard</a>
+      <a href="/trip-planner" class="sidebar-link"><i class="bi bi-map me-2"></i>Trip Planner</a>
+      <a href="/destinations" class="sidebar-link"><i class="bi bi-globe me-2"></i>Destinations</a>
+    </div>
+  </aside>
+
+  <!-- Main Chat Area -->
+  <main class="chat-main">
+    <!-- Chat Header -->
+    <header class="chat-header glass-card">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn-icon d-lg-none" id="sidebarToggle"><i class="bi bi-list"></i></button>
+        <div class="ai-avatar-sm">
+          <i class="bi bi-robot"></i>
+          <div class="ai-status-online"></div>
+        </div>
+        <div>
+          <div class="fw-600 text-white">Aria</div>
+          <small class="text-success"><i class="bi bi-circle-fill me-1" style="font-size:8px"></i>Online — AI Travel Planner</small>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="model-badge"><i class="bi bi-cpu me-1"></i>IBM Granite AI</span>
+        <button class="btn-icon" id="themeToggle" title="Toggle theme"><i class="bi bi-moon-stars-fill" id="themeIcon"></i></button>
+        <button class="btn-icon" onclick="clearChat()" title="Clear chat"><i class="bi bi-trash3"></i></button>
+      </div>
+    </header>
+
+    <!-- Messages Container -->
+    <div class="chat-messages" id="chatMessages">
+      <!-- Welcome Message -->
+      <div class="message-group assistant" id="welcomeGroup">
+        <div class="msg-avatar"><i class="bi bi-robot"></i></div>
+        <div class="messages-stack">
+          <div class="message-bubble assistant-bubble">
+            <div class="aria-intro">
+              <div class="aria-header">
+                <span class="aria-greeting">👋 Hello! I'm <strong>Aria</strong></span>
+                <span class="aria-badge">IBM Granite AI</span>
+              </div>
+              <p class="mb-2">Your AI-powered travel planning companion! I can help you:</p>
+              <div class="capabilities-grid">
+                <div class="cap-item"><i class="bi bi-map-fill text-primary"></i><span>Plan complete itineraries</span></div>
+                <div class="cap-item"><i class="bi bi-piggy-bank text-success"></i><span>Optimize your budget</span></div>
+                <div class="cap-item"><i class="bi bi-building text-info"></i><span>Find hotels & restaurants</span></div>
+                <div class="cap-item"><i class="bi bi-shield-check text-warning"></i><span>Safety & visa advice</span></div>
+                <div class="cap-item"><i class="bi bi-bag text-danger"></i><span>Create packing lists</span></div>
+                <div class="cap-item"><i class="bi bi-globe2 text-purple"></i><span>Discover hidden gems</span></div>
+              </div>
+              <p class="mt-2 mb-0">Where would you like to go? 🌍✈️</p>
+            </div>
+          </div>
+          <div class="message-time">Just now</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suggested Prompts Bar (visible when chat is empty) -->
+    <div class="suggested-prompts" id="suggestedPrompts">
+      <div class="suggested-label">✨ Try asking:</div>
+      <div class="suggested-chips">
+        <button onclick="sendQuickPrompt('Plan a 5-day trip to Paris for a couple with a romantic theme')">🗼 Paris Romantic Trip</button>
+        <button onclick="sendQuickPrompt('What are the top budget travel destinations in Asia for 2024?')">💸 Budget Asia Travel</button>
+        <button onclick="sendQuickPrompt('Create a 10-day backpacking itinerary for Southeast Asia')">🎒 SEA Backpacking</button>
+        <button onclick="sendQuickPrompt('What documents do I need to travel from India to Europe?')">📋 Travel Documents</button>
+        <button onclick="sendQuickPrompt('Best time to visit Maldives and what to pack?')">🏝️ Maldives Guide</button>
+        <button onclick="sendQuickPrompt('Plan an eco-friendly trip to Costa Rica for 7 days')">🌿 Eco Costa Rica</button>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-container glass-card">
+      <div class="chat-input-inner">
+        <div class="input-tools">
+          <button class="tool-btn" title="Upload document"><i class="bi bi-paperclip"></i></button>
+          <button class="tool-btn" title="Voice input" id="voiceBtn"><i class="bi bi-mic"></i></button>
+        </div>
+        <textarea
+          id="chatInput"
+          class="chat-textarea"
+          placeholder="Ask Aria anything about travel... (e.g., Plan a 7-day Tokyo trip for Rs165000)"
+          rows="1"
+          maxlength="4000"
+        ></textarea>
+        <div class="input-actions">
+          <span class="char-counter" id="charCounter">0/4000</span>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+            <i class="bi bi-send-fill"></i>
+          </button>
+        </div>
+      </div>
+      <div class="input-footer">
+        <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Aria uses IBM Watsonx.ai Granite models. Responses are AI-generated — always verify critical travel details.</small>
+      </div>
+    </div>
+  </main>
+
+  <!-- Context Panel (right sidebar) -->
+  <aside class="chat-context-panel" id="contextPanel">
+    <div class="context-header">
+      <h6 class="mb-0">🗺️ Trip Context</h6>
+      <button class="btn-icon" onclick="toggleContextPanel()"><i class="bi bi-x"></i></button>
+    </div>
+
+    <div class="context-section">
+      <div class="context-label">Current Destination</div>
+      <div class="context-value" id="ctxDestination">Not set</div>
+    </div>
+    <div class="context-section">
+      <div class="context-label">Duration</div>
+      <div class="context-value" id="ctxDuration">—</div>
+    </div>
+    <div class="context-section">
+      <div class="context-label">Budget</div>
+      <div class="context-value" id="ctxBudget">—</div>
+    </div>
+    <div class="context-section">
+      <div class="context-label">Travelers</div>
+      <div class="context-value" id="ctxTravelers">—</div>
+    </div>
+
+    <hr/>
+
+    <!-- Quick weather widget -->
+    <div class="context-section">
+      <div class="context-label">🌤️ Weather (Paris)</div>
+      <div id="weatherWidget" class="weather-mini">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <hr/>
+
+    <div class="context-section">
+      <div class="context-label">💱 Quick Convert</div>
+      <div class="currency-mini">
+        <div class="d-flex gap-2 mb-2">
+          <input type="number" id="currAmt" class="form-control form-control-sm glass-input" value="100" placeholder="Amount"/>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+          <select id="currFrom" class="form-select form-select-sm glass-input">
+            <option value="INR" selected>INR</option>
+          </select>
+          <i class="bi bi-arrow-right"></i>
+          <select id="currTo" class="form-select form-select-sm glass-input">
+            <option value="INR" selected>INR</option>
+          </select>
+        </div>
+        <button class="btn btn-sm btn-outline-primary w-100 mt-2" onclick="convertCurrency()">Convert</button>
+        <div id="currResult" class="text-center mt-2 text-white fw-600"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ─── State ──────────────────────────────────────────────────
+let sessionId = 'sess_' + Date.now();
+let isThinking = false;
+let tripContext = {};
+let msgCount = 0;
+
+// ─── Theme ──────────────────────────────────────────────────
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+let isDark = localStorage.getItem('theme') !== 'light';
+function applyTheme(dark) {
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  themeIcon.className = dark ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+}
+applyTheme(isDark);
+themeToggle.addEventListener('click', () => { isDark = !isDark; applyTheme(isDark); });
+
+// ─── Preload from landing page ───────────────────────────────
+const preload = localStorage.getItem('chatPreload');
+if (preload) { localStorage.removeItem('chatPreload'); setTimeout(() => sendQuickPrompt(preload), 1000); }
+
+// ─── Auto-resize textarea ────────────────────────────────────
+const chatInput = document.getElementById('chatInput');
+chatInput.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+  document.getElementById('charCounter').textContent = `${this.value.length}/4000`;
+});
+chatInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+// ─── Sidebar ────────────────────────────────────────────────
+document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+  document.getElementById('chatSidebar').classList.add('open');
+});
+document.getElementById('sidebarClose')?.addEventListener('click', () => {
+  document.getElementById('chatSidebar').classList.remove('open');
+});
+
+// ─── New chat ────────────────────────────────────────────────
+function newChat() {
+  sessionId = 'sess_' + Date.now();
+  msgCount = 0;
+  tripContext = {};
+  const msgs = document.getElementById('chatMessages');
+  const welcome = document.getElementById('welcomeGroup');
+  // Remove all except welcome
+  [...msgs.querySelectorAll('.message-group:not(#welcomeGroup)')].forEach(el => el.remove());
+  document.getElementById('suggestedPrompts').style.display = 'flex';
+}
+
+// ─── Send message ────────────────────────────────────────────
+async function sendMessage() {
+  const input = chatInput.value.trim();
+  if (!input || isThinking) return;
+  chatInput.value = '';
+  chatInput.style.height = 'auto';
+  document.getElementById('charCounter').textContent = '0/4000';
+  document.getElementById('suggestedPrompts').style.display = 'none';
+  appendMessage('user', input);
+  const thinkingId = appendThinking();
+  isThinking = true;
+  document.getElementById('sendBtn').disabled = true;
+  try {
+    const res = await fetch('/api/chat/message', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ message: input, session_id: sessionId })
+    });
+    const data = await res.json();
+    removeThinking(thinkingId);
+    const text = data.message?.content || 'I apologize, I could not process that. Please try again.';
+    appendMessage('assistant', text);
+    updateTripContext(input, text);
+    loadChatHistory();
+  } catch(e) {
+    removeThinking(thinkingId);
+    appendMessage('assistant', '⚠️ Connection error. Please check your internet connection and try again.');
+  } finally {
+    isThinking = false;
+    document.getElementById('sendBtn').disabled = false;
+    chatInput.focus();
+  }
+}
+
+function sendQuickPrompt(prompt) {
+  chatInput.value = prompt;
+  chatInput.dispatchEvent(new Event('input'));
+  sendMessage();
+}
+
+// ─── Append message ──────────────────────────────────────────
+function appendMessage(role, content) {
+  const container = document.getElementById('chatMessages');
+  const isAssistant = role === 'assistant';
+  const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  const div = document.createElement('div');
+  div.className = `message-group ${role}`;
+  div.innerHTML = `
+    ${isAssistant ? '<div class="msg-avatar"><i class="bi bi-robot"></i></div>' : ''}
+    <div class="messages-stack">
+      <div class="message-bubble ${isAssistant ? 'assistant-bubble' : 'user-bubble'}">
+        ${isAssistant ? renderMarkdown(content) : escapeHtml(content)}
+      </div>
+      <div class="message-time">${time}
+        ${isAssistant ? `
+          <button class="msg-action-btn" onclick="copyMsg(this)" title="Copy"><i class="bi bi-clipboard"></i></button>
+          <button class="msg-action-btn" onclick="reaskMsg(this)" title="Regenerate"><i class="bi bi-arrow-clockwise"></i></button>
+        ` : ''}
+      </div>
+    </div>
+    ${!isAssistant ? '<div class="msg-avatar user-av"><i class="bi bi-person-fill"></i></div>' : ''}
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  msgCount++;
+  return div;
+}
+
+// ─── Thinking indicator ──────────────────────────────────────
+function appendThinking() {
+  const container = document.getElementById('chatMessages');
+  const id = 'thinking_' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'message-group assistant';
+  div.id = id;
+  div.innerHTML = `
+    <div class="msg-avatar"><i class="bi bi-robot"></i></div>
+    <div class="messages-stack">
+      <div class="message-bubble assistant-bubble thinking-bubble">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <small class="text-muted ms-2">Aria is thinking...</small>
+      </div>
+    </div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return id;
+}
+function removeThinking(id) { document.getElementById(id)?.remove(); }
+
+// ─── Markdown renderer ────────────────────────────────────────
+function renderMarkdown(text) {
+  return text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code class="inline-code">$1</code>')
+    .replace(/^### (.+)$/gm,'<h6 class="mt-3 mb-1 fw-700">$1</h6>')
+    .replace(/^## (.+)$/gm,'<h5 class="mt-3 mb-2 gradient-text">$1</h5>')
+    .replace(/^# (.+)$/gm,'<h4 class="mt-3 mb-2 gradient-text">$1</h4>')
+    .replace(/^- (.+)$/gm,'<li class="mb-1">$1</li>')
+    .replace(/(<li.*<\/li>\n?)+/gs, m => `<ul class="ps-3 mb-2">${m}</ul>`)
+    .replace(/^\d+\. (.+)$/gm,'<li class="mb-1">$1</li>')
+    .replace(/\n{2,}/g,'</p><p class="mb-2">')
+    .replace(/\n/g,'<br/>')
+    .replace(/^([^<\n].{3,})$/gm,(_, l) => `<p class="mb-1">${l}</p>`);
+}
+function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ─── Context extraction ──────────────────────────────────────
+function updateTripContext(userMsg, aiResp) {
+  const destMatch = userMsg.match(/(?:to|visit|trip to|traveling to)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/i);
+  if (destMatch) {
+    tripContext.destination = destMatch[1];
+    document.getElementById('ctxDestination').textContent = destMatch[1];
+  }
+  const daysMatch = userMsg.match(/(\d+)\s*(?:day|days|night|nights)/i);
+  if (daysMatch) {
+    tripContext.duration = daysMatch[0];
+    document.getElementById('ctxDuration').textContent = daysMatch[0];
+  }
+  const budgetMatch = userMsg.match(/(?:rs|inr|₹)\s*([0-9,]+)/i);
+  if (budgetMatch) {
+    tripContext.budget = 'Rs' + budgetMatch[1];
+    document.getElementById('ctxBudget').textContent = 'Rs' + budgetMatch[1];
+  }
+  const travelersMatch = userMsg.match(/(\d+)\s*(?:person|people|traveler|travelers)/i);
+  if (travelersMatch) {
+    tripContext.travelers = travelersMatch[0];
+    document.getElementById('ctxTravelers').textContent = travelersMatch[0];
+  }
+  if (tripContext.destination) loadWeather(tripContext.destination);
+}
+
+// ─── Load chat history ───────────────────────────────────────
+async function loadChatHistory() {
+  try {
+    const token = localStorage.getItem('access_token');
+    if (!token) return;
+    const res = await fetch('/api/chat/sessions', {headers: {'Authorization': `Bearer ${token}`}});
+    if (!res.ok) return;
+    const data = await res.json();
+    const list = document.getElementById('chatHistoryList');
+    list.innerHTML = data.sessions.slice(0, 10).map(s =>
+      `<div class="history-item" onclick="loadSession('${s.session_id}')">
+        <i class="bi bi-chat-dots me-2 text-muted"></i>
+        <span class="text-truncate">${s.title || 'New Chat'}</span>
+      </div>`
+    ).join('') || '<div class="text-muted small text-center py-2">No history yet</div>';
+  } catch(e) {}
+}
+loadChatHistory();
+
+// ─── Weather widget ──────────────────────────────────────────
+async function loadWeather(city) {
+  try {
+    const res = await fetch(`/api/weather/current?city=${encodeURIComponent(city)}`);
+    const data = await res.json();
+    const w = data.weather;
+    document.getElementById('weatherWidget').innerHTML = `
+      <div class="d-flex align-items-center gap-2">
+        <div class="weather-temp-big">${w.temp ? Math.round(w.temp) + '°C' : '--'}</div>
+        <div>
+          <div class="text-white small">${w.city || city}</div>
+          <div class="text-muted" style="font-size:11px">${w.description || ''}</div>
+          <div class="text-muted" style="font-size:11px">💧 ${w.humidity || '--'}% | 💨 ${w.wind_speed || '--'} m/s</div>
+        </div>
+      </div>`;
+  } catch(e) {}
+}
+loadWeather('Paris');
+
+// ─── Currency converter ──────────────────────────────────────
+async function convertCurrency() {
+  const amt = document.getElementById('currAmt').value;
+  const from = document.getElementById('currFrom').value;
+  const to = document.getElementById('currTo').value;
+  try {
+    const res = await fetch(`/api/weather/currency?base=${from}&target=${to}`);
+    const data = await res.json();
+    const result = (parseFloat(amt) * data.rate).toFixed(2);
+    document.getElementById('currResult').textContent = `${amt} ${from} = ${result} ${to}`;
+  } catch(e) {
+    document.getElementById('currResult').textContent = 'Error converting';
+  }
+}
+
+// ─── Message actions ─────────────────────────────────────────
+function copyMsg(btn) {
+  const text = btn.closest('.messages-stack').querySelector('.message-bubble').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<i class="bi bi-check-lg text-success"></i>';
+    setTimeout(() => btn.innerHTML = '<i class="bi bi-clipboard"></i>', 2000);
+  });
+}
+function reaskMsg(btn) {
+  const text = btn.closest('.messages-stack').querySelector('.message-bubble').innerText;
+  sendQuickPrompt('Please expand on: ' + text.substring(0, 100));
+}
+function clearChat() {
+  if (confirm('Clear this conversation?')) newChat();
+}
+function toggleContextPanel() {
+  document.getElementById('contextPanel').classList.toggle('open');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  # ── Main Application ──────────────────────────────────────
+  web:
+    build: .
+    container_name: travelai_web
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=development
+      - FLASK_DEBUG=True
+      - DATABASE_URL=sqlite:///travel_planner.db
+      - IBM_API_KEY=${IBM_API_KEY}
+      - IBM_PROJECT_ID=${IBM_PROJECT_ID}
+      - IBM_WATSONX_URL=${IBM_WATSONX_URL}
+      - IBM_MODEL_ID=${IBM_MODEL_ID:-ibm/granite-3-3-8b-instruct}
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-key}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-jwt-dev-secret}
+      - OPENWEATHERMAP_API_KEY=${OPENWEATHERMAP_API_KEY}
+      - EXCHANGE_RATE_API_KEY=${EXCHANGE_RATE_API_KEY}
+    volumes:
+      - .:/app
+      - ./frontend/static/uploads:/app/frontend/static/uploads
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - travelai_net
+
+  # ── Redis Cache ───────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: travelai_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - travelai_net
+
+  # ── Nginx Reverse Proxy (production) ─────────────────────
+  # nginx:
+  #   image: nginx:alpine
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/conf.d/default.conf
+  #     - ./certbot/conf:/etc/letsencrypt
+  #   depends_on:
+  #     - web
+
+volumes:
+  redis_data:
+
+networks:
+  travelai_net:
+    driver: bridge

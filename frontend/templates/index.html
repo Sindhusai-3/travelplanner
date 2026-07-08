@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="AI-powered Travel Planner — plan perfect trips with IBM Granite AI. Personalized itineraries, budget planning, hotel & flight search."/>
+<title>TravelAI — AI-Powered Travel Planner | Powered by IBM Watsonx</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body>
+
+<!-- ─────────────────────── NAVBAR ─────────────────────── -->
+<nav class="navbar navbar-expand-lg glass-nav fixed-top" id="mainNav">
+  <div class="container-xl">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <div class="brand-icon"><i class="bi bi-airplane-fill"></i></div>
+      <span class="brand-name">TravelAI</span>
+      <span class="brand-badge">AI</span>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav mx-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="/chat">AI Assistant</a></li>
+        <li class="nav-item"><a class="nav-link" href="/destinations">Destinations</a></li>
+        <li class="nav-item"><a class="nav-link" href="/trip-planner">Plan Trip</a></li>
+        <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="/budget">Budget</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Explore</a>
+          <ul class="dropdown-menu glass-dropdown">
+            <li><a class="dropdown-item" href="/explore/weather"><i class="bi bi-cloud-sun me-2 text-warning"></i>Weather</a></li>
+            <li><a class="dropdown-item" href="/explore/blog"><i class="bi bi-journal-text me-2 text-info"></i>Travel Blog</a></li>
+            <li><a class="dropdown-item" href="/explore/pricing"><i class="bi bi-tag me-2 text-success"></i>Pricing</a></li>
+            <li><a class="dropdown-item" href="/explore/faq"><i class="bi bi-question-circle me-2 text-primary"></i>FAQ</a></li>
+            <li><a class="dropdown-item" href="/explore/help"><i class="bi bi-life-preserver me-2 text-danger"></i>Help Center</a></li>
+            <li><a class="dropdown-item" href="/explore/contact"><i class="bi bi-envelope me-2 text-secondary"></i>Contact</a></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn-icon theme-toggle" id="themeToggle" title="Toggle theme">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+        <a href="/login" class="btn btn-outline-light btn-sm rounded-pill px-3">Login</a>
+        <a href="/trip-planner" class="btn btn-gradient btn-sm rounded-pill px-4">Plan a Trip ✈️</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ─────────────────────── HERO ─────────────────────── -->
+<section class="hero-section" id="hero">
+  <div class="hero-bg">
+    <div class="hero-orb orb-1"></div>
+    <div class="hero-orb orb-2"></div>
+    <div class="hero-orb orb-3"></div>
+    <canvas id="particleCanvas"></canvas>
+  </div>
+  <div class="container-xl position-relative z-2">
+    <div class="row align-items-center min-vh-100">
+      <div class="col-lg-7 hero-content">
+        <div class="hero-badge animate-fade-up delay-0">
+          <i class="bi bi-stars text-warning me-2"></i>Powered by IBM Granite AI
+        </div>
+        <h1 class="hero-title animate-fade-up delay-1">
+          Plan Your Dream<br/>
+          <span class="gradient-text">Adventure</span> with AI
+        </h1>
+        <p class="hero-subtitle animate-fade-up delay-2">
+          Experience the future of travel planning. Our AI agent Aria creates personalized
+          itineraries, finds the best deals, and guides you every step of the way — powered by
+          IBM Watsonx.ai Granite models.
+        </p>
+        <div class="hero-cta animate-fade-up delay-3">
+          <a href="/chat" class="btn btn-gradient btn-lg px-5 rounded-pill">
+            <i class="bi bi-robot me-2"></i>Chat with Aria
+          </a>
+          <a href="/trip-planner" class="btn btn-glass btn-lg px-5 rounded-pill">
+            <i class="bi bi-map me-2"></i>Plan a Trip
+          </a>
+        </div>
+        <div class="hero-stats animate-fade-up delay-4">
+          <div class="stat-item"><span class="stat-num" data-target="150">0</span><span>K+</span><small>Trips Planned</small></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><span class="stat-num" data-target="195">0</span><span></span><small>Countries</small></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><span class="stat-num" data-target="98">0</span><span>%</span><small>Satisfaction</small></div>
+          <div class="stat-divider"></div>
+          <div class="stat-item"><span class="stat-num" data-target="50">0</span><span>+</span><small>AI Features</small></div>
+        </div>
+      </div>
+      <div class="col-lg-5 hero-right animate-fade-up delay-2">
+        <!-- Quick AI Planner Card -->
+        <div class="quick-planner glass-card">
+          <div class="quick-planner-header">
+            <div class="ai-avatar-pulse">
+              <i class="bi bi-robot"></i>
+            </div>
+            <div>
+              <div class="fw-700 text-white">Ask Aria</div>
+              <small class="text-muted">AI Travel Planner</small>
+            </div>
+            <div class="ai-status-dot"></div>
+          </div>
+          <div class="quick-planner-body">
+            <div class="chat-bubble assistant">
+              <span>👋 Hi! I'm Aria, your AI travel planner. Tell me where you'd like to go and I'll create a perfect itinerary for you!</span>
+            </div>
+            <div id="heroTypingMessage" class="chat-bubble assistant typing-indicator" style="display:none;">
+              <div class="typing-dots"><span></span><span></span><span></span></div>
+            </div>
+            <div id="heroResponseBubble" class="chat-bubble assistant" style="display:none;"></div>
+          </div>
+          <div class="quick-planner-input">
+            <input type="text" id="heroQuery" placeholder="e.g., 5 days in Tokyo on Rs200000 budget..." class="form-control glass-input"/>
+            <button class="btn btn-gradient btn-sm" id="heroSendBtn" onclick="heroQuickAsk()">
+              <i class="bi bi-send-fill"></i>
+            </button>
+          </div>
+          <div class="quick-suggestions">
+            <button class="suggestion-pill" onclick="setHeroQuery('Paris honeymoon 7 days')">🗼 Paris Honeymoon</button>
+            <button class="suggestion-pill" onclick="setHeroQuery('Budget backpacking Southeast Asia')">🌏 SEA Budget</button>
+            <button class="suggestion-pill" onclick="setHeroQuery('Family trip to Maldives')">🏝️ Maldives Family</button>
+            <button class="suggestion-pill" onclick="setHeroQuery('Solo adventure in Japan')">⛩️ Japan Solo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll-indicator">
+    <div class="scroll-arrow"></div>
+    <small>Scroll to explore</small>
+  </div>
+</section>
+
+<!-- ─────────────────────── FEATURES STRIP ─────────────────────── -->
+<section class="features-strip py-4">
+  <div class="container-xl">
+    <div class="features-strip-inner">
+      <div class="strip-feature"><i class="bi bi-robot text-primary"></i><span>IBM Granite AI</span></div>
+      <div class="strip-sep">•</div>
+      <div class="strip-feature"><i class="bi bi-map text-success"></i><span>Interactive Maps</span></div>
+      <div class="strip-sep">•</div>
+      <div class="strip-feature"><i class="bi bi-currency-dollar text-warning"></i><span>Budget Optimizer</span></div>
+      <div class="strip-sep">•</div>
+      <div class="strip-feature"><i class="bi bi-cloud-sun text-info"></i><span>Weather Intelligence</span></div>
+      <div class="strip-sep">•</div>
+      <div class="strip-feature"><i class="bi bi-shield-check text-danger"></i><span>Safety Alerts</span></div>
+      <div class="strip-sep">•</div>
+      <div class="strip-feature"><i class="bi bi-translate text-purple"></i><span>50+ Languages</span></div>
+      <div class="strip-sep">•</div>
+      <div class="strip-feature"><i class="bi bi-bag-check text-orange"></i><span>AI Packing List</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── AI FEATURES ─────────────────────── -->
+<section class="section-features py-6" id="features">
+  <div class="container-xl">
+    <div class="section-header text-center mb-5">
+      <span class="section-tag">🤖 AI Superpowers</span>
+      <h2 class="section-title">Everything You Need for<br/><span class="gradient-text">Flawless Travel</span></h2>
+      <p class="section-subtitle">50+ intelligent features powered by IBM Watsonx.ai Granite models</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="itinerary">
+          <div class="feature-icon bg-gradient-blue"><i class="bi bi-calendar3-week"></i></div>
+          <h5>AI Itinerary Builder</h5>
+          <p>Day-by-day personalized schedules with optimal timing, route planning, and activity suggestions</p>
+          <a href="/trip-planner" class="feature-link" onclick="window.location.href='/trip-planner'; return true;">Try it →</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="chat">
+          <div class="feature-icon bg-gradient-purple"><i class="bi bi-chat-dots"></i></div>
+          <h5>AI Travel Companion</h5>
+          <p>Natural conversations with Aria — plan trips, ask questions, get recommendations 24/7</p>
+          <a href="/chat" class="feature-link" onclick="window.location.href='/chat'; return true;">Chat now →</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="budget">
+          <div class="feature-icon bg-gradient-green"><i class="bi bi-piggy-bank"></i></div>
+          <h5>Budget Optimizer</h5>
+          <p>Real-time cost breakdowns, expense tracking, currency conversion, and money-saving tips</p>
+          <a href="/budget" class="feature-link" onclick="window.location.href='/budget'; return true;">Optimize →</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="weather">
+          <div class="feature-icon bg-gradient-orange"><i class="bi bi-cloud-sun"></i></div>
+          <h5>Weather Intelligence</h5>
+          <p>Live forecasts, climate analysis, weather-based recommendations, and storm alerts</p>
+          <a href="/explore/weather" class="feature-link" onclick="window.location.href='/explore/weather'; return true;">Check weather →</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="hotel">
+          <div class="feature-icon bg-gradient-teal"><i class="bi bi-building"></i></div>
+          <h5>Hotel Finder</h5>
+          <p>AI-curated hotel recommendations matching your budget, location, and travel style</p>
+          <a href="/chat" class="feature-link" onclick="window.location.href='/chat'; return true;">Find hotels →</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="safety">
+          <div class="feature-icon bg-gradient-red"><i class="bi bi-shield-check"></i></div>
+          <h5>Safety & Alerts</h5>
+          <p>Real-time travel advisories, emergency contacts, safety scores, and scam warnings</p>
+          <a href="/chat" class="feature-link" onclick="window.location.href='/chat'; return true;">Stay safe →</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="map">
+          <div class="feature-icon bg-gradient-indigo"><i class="bi bi-geo-alt"></i></div>
+          <h5>Interactive Maps</h5>
+          <p>Explore destinations with live maps, route optimization, and nearby attractions</p>
+          <a href="/destinations" class="feature-link" onclick="window.location.href='/destinations'; return true;">Explore maps →</a>
+        </div>
+      </div>
+      <div class="col-md-4 col-lg-3">
+        <div class="feature-card glass-card h-100" data-feature="eco">
+          <div class="feature-icon bg-gradient-lime"><i class="bi bi-leaf"></i></div>
+          <h5>Eco Travel Score</h5>
+          <p>Carbon footprint calculator, sustainable travel options, and eco-friendly recommendations</p>
+          <a href="/chat" class="feature-link" onclick="window.location.href='/chat'; return true;">Go green →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── DESTINATIONS ─────────────────────── -->
+<section class="section-destinations py-6" id="destinations">
+  <div class="container-xl">
+    <div class="section-header d-flex justify-content-between align-items-end mb-5">
+      <div>
+        <span class="section-tag">🌍 Explore the World</span>
+        <h2 class="section-title mb-0">Popular <span class="gradient-text">Destinations</span></h2>
+      </div>
+      <a href="/destinations" class="btn btn-outline-primary rounded-pill">View All <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4" id="destinationsGrid">
+      <!-- Loaded via JavaScript -->
+      <div class="col-12 text-center py-5">
+        <div class="loading-spinner mx-auto"></div>
+        <p class="text-muted mt-3">Loading amazing destinations...</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── HOW IT WORKS ─────────────────────── -->
+<section class="section-how py-6">
+  <div class="container-xl">
+    <div class="section-header text-center mb-5">
+      <span class="section-tag">⚡ Simple & Smart</span>
+      <h2 class="section-title">Plan Your Trip in <span class="gradient-text">3 Easy Steps</span></h2>
+    </div>
+    <div class="row g-4 align-items-center">
+      <div class="col-md-4">
+        <div class="how-step glass-card text-center">
+          <div class="step-number">01</div>
+          <div class="step-icon"><i class="bi bi-chat-heart"></i></div>
+          <h4>Tell Aria Your Dream</h4>
+          <p>Just chat naturally — tell Aria where you want to go, your budget, travel style, and preferences</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-step glass-card text-center featured-step">
+          <div class="step-number">02</div>
+          <div class="step-icon"><i class="bi bi-cpu"></i></div>
+          <h4>AI Crafts Your Plan</h4>
+          <p>IBM Granite AI analyzes thousands of data points to create your perfect personalized itinerary</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-step glass-card text-center">
+          <div class="step-number">03</div>
+          <div class="step-icon"><i class="bi bi-airplane-engines"></i></div>
+          <h4>Explore the World!</h4>
+          <p>Download your itinerary, book with confidence, and enjoy a seamlessly planned adventure</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── LIVE DEMO PLANNER ─────────────────────── -->
+<section class="section-planner py-6" id="planner">
+  <div class="container-xl">
+    <div class="section-header text-center mb-5">
+      <span class="section-tag">🎯 Live Demo</span>
+      <h2 class="section-title">Try the <span class="gradient-text">AI Trip Planner</span> Now</h2>
+      <p class="section-subtitle">No sign-up needed — experience the power of IBM Granite AI</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="planner-form glass-card">
+          <h5 class="mb-4"><i class="bi bi-magic me-2 text-primary"></i>Quick Trip Generator</h5>
+          <div class="mb-3">
+            <label class="form-label">🌍 Where to?</label>
+            <input type="text" id="plannerDest" class="form-control glass-input" placeholder="e.g., Tokyo, Paris, Bali..."/>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label">📅 Duration</label>
+              <select id="plannerDays" class="form-select glass-input">
+                <option value="3">3 Days</option>
+                <option value="5">5 Days</option>
+                <option value="7" selected>7 Days</option>
+                <option value="10">10 Days</option>
+                <option value="14">2 Weeks</option>
+                <option value="21">3 Weeks</option>
+                <option value="30">1 Month</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">👥 Travelers</label>
+              <select id="plannerTravelers" class="form-select glass-input">
+                <option value="1" selected>Solo</option>
+                <option value="2">Couple</option>
+                <option value="4">Family (4)</option>
+                <option value="6">Group (6+)</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3 mt-3">
+            <label class="form-label" id="plannerBudgetLabel">💰 Budget (Rs)</label>
+            <input type="number" id="plannerBudget" class="form-control glass-input" placeholder="e.g., 2000" min="0"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">🎯 Trip Style</label>
+            <div class="trip-style-pills">
+              <button class="style-pill active" data-style="balanced">⚖️ Balanced</button>
+              <button class="style-pill" data-style="budget">💸 Budget</button>
+              <button class="style-pill" data-style="luxury">💎 Luxury</button>
+              <button class="style-pill" data-style="adventure">🧗 Adventure</button>
+              <button class="style-pill" data-style="eco">🌿 Eco</button>
+              <button class="style-pill" data-style="romance">💑 Romance</button>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">🎪 Interests</label>
+            <div class="interest-pills">
+              <button class="interest-pill active" data-interest="sightseeing">🏛️ Sightseeing</button>
+              <button class="interest-pill" data-interest="food">🍜 Food</button>
+              <button class="interest-pill" data-interest="nature">🌿 Nature</button>
+              <button class="interest-pill" data-interest="adventure">🧗 Adventure</button>
+              <button class="interest-pill" data-interest="culture">🎭 Culture</button>
+              <button class="interest-pill" data-interest="shopping">🛍️ Shopping</button>
+              <button class="interest-pill" data-interest="nightlife">🌃 Nightlife</button>
+              <button class="interest-pill" data-interest="wellness">🧘 Wellness</button>
+            </div>
+          </div>
+          <button class="btn btn-gradient w-100 btn-lg" id="generatePlanBtn" onclick="generateTripPlan()">
+            <i class="bi bi-magic me-2"></i>Generate AI Itinerary
+          </button>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="planner-output glass-card h-100">
+          <div id="plannerDefaultState" class="planner-empty-state">
+            <div class="empty-icon"><i class="bi bi-map"></i></div>
+            <h5>Your AI Itinerary Appears Here</h5>
+            <p class="text-muted">Fill in your trip details and click "Generate AI Itinerary" to see a personalized travel plan</p>
+            <div class="sample-destinations">
+              <button onclick="fillQuickTrip('Tokyo','7','2','3000','balanced')" class="sample-dest-btn">
+                <img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=60&h=60&fit=crop" alt="Tokyo"/>
+                <span>Tokyo</span>
+              </button>
+              <button onclick="fillQuickTrip('Paris','5','2','2500','romance')" class="sample-dest-btn">
+                <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=60&h=60&fit=crop" alt="Paris"/>
+                <span>Paris</span>
+              </button>
+              <button onclick="fillQuickTrip('Bali','10','2','1500','eco')" class="sample-dest-btn">
+                <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=60&h=60&fit=crop" alt="Bali"/>
+                <span>Bali</span>
+              </button>
+              <button onclick="fillQuickTrip('New York','4','1','1800','balanced')" class="sample-dest-btn">
+                <img src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=60&h=60&fit=crop" alt="NYC"/>
+                <span>New York</span>
+              </button>
+              <button onclick="fillQuickTrip('India','10','2','1800','culture')" class="sample-dest-btn">
+                <img src="https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=60&h=60&fit=crop" alt="India"/>
+                <span>India</span>
+              </button>
+            </div>
+          </div>
+          <div id="plannerLoadingState" style="display:none;" class="planner-loading">
+            <div class="ai-processing">
+              <div class="ai-brain-animate"><i class="bi bi-cpu-fill"></i></div>
+              <h5 class="mt-3">Aria is planning your trip...</h5>
+              <div class="processing-steps">
+                <div class="proc-step" id="proc1"><i class="bi bi-check-circle-fill"></i> Analyzing destination</div>
+                <div class="proc-step" id="proc2"><i class="bi bi-hourglass-split"></i> Optimizing itinerary</div>
+                <div class="proc-step" id="proc3"><i class="bi bi-hourglass-split"></i> Finding best deals</div>
+                <div class="proc-step" id="proc4"><i class="bi bi-hourglass-split"></i> Generating packing list</div>
+              </div>
+            </div>
+          </div>
+          <div id="plannerResult" style="display:none;" class="planner-result-content">
+            <div class="result-header d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h5 class="mb-0" id="resultTitle">Your Itinerary</h5>
+                <small class="text-muted" id="resultMeta"></small>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="copyItinerary()"><i class="bi bi-clipboard"></i></button>
+                <button class="btn btn-sm btn-outline-primary" onclick="openFullChat()"><i class="bi bi-chat-dots"></i> Customize</button>
+              </div>
+            </div>
+            <div id="plannerMarkdown" class="markdown-output"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── AI FEATURES GRID ─────────────────────── -->
+<section class="section-ai-features py-6">
+  <div class="container-xl">
+    <div class="section-header text-center mb-5">
+      <span class="section-tag">🚀 Powered by IBM Watsonx</span>
+      <h2 class="section-title">50+ <span class="gradient-text">Intelligent Features</span></h2>
+    </div>
+    <div class="ai-features-tabs">
+      <div class="tabs-nav mb-4">
+        <button class="tab-btn active" data-tab="planning">🗺️ Planning</button>
+        <button class="tab-btn" data-tab="smart">🧠 Smart Tools</button>
+        <button class="tab-btn" data-tab="safety">🛡️ Safety</button>
+        <button class="tab-btn" data-tab="travel">✈️ Travel</button>
+        <button class="tab-btn" data-tab="lifestyle">🌿 Lifestyle</button>
+      </div>
+      <div class="tab-content-area">
+        <div class="tab-pane active" id="tab-planning">
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Day-by-Day Itinerary — powered by Aria"><i class="bi bi-calendar3"></i><span>Day-by-Day Itinerary</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Multi-City Planner — powered by Aria"><i class="bi bi-diagram-3"></i><span>Multi-City Planner</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Route Optimizer — powered by Aria"><i class="bi bi-arrow-repeat"></i><span>Route Optimizer</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Drag & Drop Builder — powered by Aria"><i class="bi bi-grid-3x3-gap"></i><span>Drag & Drop Builder</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Hour-by-Hour Plan — powered by Aria"><i class="bi bi-clock"></i><span>Hour-by-Hour Plan</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Group Planner — powered by Aria"><i class="bi bi-people"></i><span>Group Planner</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Business Trip — powered by Aria"><i class="bi bi-briefcase"></i><span>Business Trip</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Honeymoon Planner — powered by Aria"><i class="bi bi-heart"></i><span>Honeymoon Planner</span></a></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-smart">
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><a href="/budget" class="mini-feature-card" title="Currency Converter — powered by Aria"><i class="bi bi-currency-exchange"></i><span>Currency Converter</span></a></div>
+            <div class="col-6 col-md-3"><a href="/budget" class="mini-feature-card" title="Budget Analyzer — powered by Aria"><i class="bi bi-bar-chart"></i><span>Budget Analyzer</span></a></div>
+            <div class="col-6 col-md-3"><a href="/budget" class="mini-feature-card" title="Packing Checklist — powered by Aria"><i class="bi bi-bag"></i><span>Packing Checklist</span></a></div>
+            <div class="col-6 col-md-3"><a href="/budget" class="mini-feature-card" title="Language Guide — powered by Aria"><i class="bi bi-translate"></i><span>Language Guide</span></a></div>
+            <div class="col-6 col-md-3"><a href="/explore/weather" class="mini-feature-card" title="Weather Advisor — powered by Aria"><i class="bi bi-cloud-sun"></i><span>Weather Advisor</span></a></div>
+            <div class="col-6 col-md-3"><a href="/budget" class="mini-feature-card" title="Price Predictor — powered by Aria"><i class="bi bi-graph-up-arrow"></i><span>Price Predictor</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="PDF Export — powered by Aria"><i class="bi bi-file-earmark-pdf"></i><span>PDF Export</span></a></div>
+            <div class="col-6 col-md-3"><a href="/trip-planner" class="mini-feature-card" title="Calendar Sync — powered by Aria"><i class="bi bi-calendar-check"></i><span>Calendar Sync</span></a></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-safety">
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Safety Score — powered by Aria"><i class="bi bi-shield-check"></i><span>Safety Score</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Nearby Hospitals — powered by Aria"><i class="bi bi-hospital"></i><span>Nearby Hospitals</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Travel Alerts — powered by Aria"><i class="bi bi-exclamation-triangle"></i><span>Travel Alerts</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Visa Assistant — powered by Aria"><i class="bi bi-file-text"></i><span>Visa Assistant</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Emergency SOS — powered by Aria"><i class="bi bi-telephone"></i><span>Emergency SOS</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Women Safety — powered by Aria"><i class="bi bi-gender-female"></i><span>Women Safety</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Passport Check — powered by Aria"><i class="bi bi-passport"></i><span>Passport Check</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Health Advice — powered by Aria"><i class="bi bi-heart-pulse"></i><span>Health Advice</span></a></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-travel">
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Flight Finder — powered by Aria"><i class="bi bi-airplane"></i><span>Flight Finder</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Hotel Finder — powered by Aria"><i class="bi bi-building-fill-check"></i><span>Hotel Finder</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Train Search — powered by Aria"><i class="bi bi-train-front"></i><span>Train Search</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Car Rental — powered by Aria"><i class="bi bi-car-front"></i><span>Car Rental</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Restaurant Finder — powered by Aria"><i class="bi bi-fork-knife"></i><span>Restaurant Finder</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Event Tickets — powered by Aria"><i class="bi bi-ticket-perforated"></i><span>Event Tickets</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Photo Spots — powered by Aria"><i class="bi bi-camera"></i><span>Photo Spots</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Hidden Gems — powered by Aria"><i class="bi bi-gem"></i><span>Hidden Gems</span></a></div>
+          </div>
+        </div>
+        <div class="tab-pane" id="tab-lifestyle">
+          <div class="row g-3">
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Eco Score — powered by Aria"><i class="bi bi-leaf"></i><span>Eco Score</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Carbon Tracker — powered by Aria"><i class="bi bi-wind"></i><span>Carbon Tracker</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Travel Journal — powered by Aria"><i class="bi bi-book"></i><span>Travel Journal</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Family Mode — powered by Aria"><i class="bi bi-people-fill"></i><span>Family Mode</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Accessibility — powered by Aria"><i class="bi bi-person-wheelchair"></i><span>Accessibility</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Local Events — powered by Aria"><i class="bi bi-music-note"></i><span>Local Events</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Luxury Guide — powered by Aria"><i class="bi bi-star"></i><span>Luxury Guide</span></a></div>
+            <div class="col-6 col-md-3"><a href="/chat" class="mini-feature-card" title="Backpacker Mode — powered by Aria"><i class="bi bi-backpack2"></i><span>Backpacker Mode</span></a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── NEWSLETTER ─────────────────────── -->
+<section class="section-newsletter py-5">
+  <div class="container-xl">
+    <div class="newsletter-box glass-card text-center">
+      <div class="row justify-content-center">
+        <div class="col-lg-7">
+          <h3>✈️ Get Weekly Travel Inspiration</h3>
+          <p class="text-muted mb-4">AI-curated destination ideas, hidden gems, travel deals, and expert tips — delivered to your inbox</p>
+          <div class="newsletter-form d-flex gap-3 justify-content-center">
+            <input type="email" id="newsletterEmail" class="form-control glass-input" placeholder="Enter your email address..."/>
+            <button class="btn btn-gradient px-4 rounded-pill" onclick="subscribeNewsletter()">Subscribe</button>
+          </div>
+          <small class="text-muted mt-2 d-block">Join 50,000+ travelers. Unsubscribe anytime.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── FOOTER ─────────────────────── -->
+<footer class="site-footer py-5">
+  <div class="container-xl">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="footer-brand mb-3">
+          <div class="brand-icon"><i class="bi bi-airplane-fill"></i></div>
+          <span class="brand-name">TravelAI</span>
+        </div>
+        <p class="text-muted small">AI-powered travel planning platform built on IBM Watsonx.ai and IBM Granite models. Plan smarter, travel better.</p>
+        <div class="footer-badges mt-3">
+          <span class="tech-badge"><i class="bi bi-cpu me-1"></i>IBM Watsonx.ai</span>
+          <span class="tech-badge"><i class="bi bi-diamond me-1"></i>Granite AI</span>
+          <span class="tech-badge"><i class="bi bi-cloud me-1"></i>IBM Cloud</span>
+        </div>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Product</h6>
+        <ul class="footer-links">
+          <li><a href="/chat">AI Assistant</a></li>
+          <li><a href="/trip-planner">Trip Planner</a></li>
+          <li><a href="/destinations">Destinations</a></li>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/budget">Budget Planner</a></li>
+          <li><a href="/explore/pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Features</h6>
+        <ul class="footer-links">
+          <li><a href="/chat">AI Itinerary</a></li>
+          <li><a href="/explore/weather">Weather</a></li>
+          <li><a href="/explore/bookings">Bookings</a></li>
+          <li><a href="/chat">Hotel Finder</a></li>
+          <li><a href="/chat">Visa Info</a></li>
+          <li><a href="/chat">Packing List</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Company</h6>
+        <ul class="footer-links">
+          <li><a href="/explore/blog">Blog</a></li>
+          <li><a href="/explore/faq">FAQ</a></li>
+          <li><a href="/explore/help">Help Center</a></li>
+          <li><a href="/explore/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-2 col-6">
+        <h6 class="footer-heading">Travel</h6>
+        <ul class="footer-links">
+          <li><a href="/chat">Solo Travel</a></li>
+          <li><a href="/chat">Family Trips</a></li>
+          <li><a href="/chat">Honeymoon</a></li>
+          <li><a href="/chat">Adventure</a></li>
+          <li><a href="/chat">Business</a></li>
+          <li><a href="/chat">Eco Tourism</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom mt-4 pt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <span class="text-muted small">© 2025 TravelAI. Built with ❤️ using IBM Watsonx.ai & Flask.</span>
+        <div class="d-flex gap-4">
+          <a href="#" class="footer-social"><i class="bi bi-twitter-x"></i></a>
+          <a href="#" class="footer-social"><i class="bi bi-linkedin"></i></a>
+          <a href="#" class="footer-social"><i class="bi bi-github"></i></a>
+          <a href="#" class="footer-social"><i class="bi bi-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="mainToast" class="toast" role="alert">
+    <div class="toast-header glass-card border-0">
+      <i class="bi bi-info-circle text-primary me-2"></i>
+      <strong class="me-auto" id="toastTitle">Notification</strong>
+      <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+    </div>
+    <div class="toast-body" id="toastMessage"></div>
+  </div>
+</div>
+
+<!-- Floating AI button -->
+<button class="floating-ai-btn" onclick="window.location='/chat'" title="Chat with Aria">
+  <i class="bi bi-robot"></i>
+  <div class="floating-pulse"></div>
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ─── Theme Toggle ───────────────────────────────────────────
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const html = document.documentElement;
+let isDark = localStorage.getItem('theme') !== 'light';
+function applyTheme(dark) {
+  html.setAttribute('data-theme', dark ? 'dark' : 'light');
+  themeIcon.className = dark ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+  localStorage.setItem('theme', dark ? 'dark' : 'light');
+}
+applyTheme(isDark);
+themeToggle.addEventListener('click', () => { isDark = !isDark; applyTheme(isDark); });
+
+// ─── Navbar scroll effect ───────────────────────────────────
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ─── Animated counters ─────────────────────────────────────
+function animateCounter(el, target, duration = 1800) {
+  let start = 0;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    start += step;
+    if (start >= target) { el.textContent = target; clearInterval(timer); return; }
+    el.textContent = Math.floor(start);
+  }, 16);
+}
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      document.querySelectorAll('.stat-num').forEach(el => {
+        animateCounter(el, parseInt(el.dataset.target));
+      });
+      observer.disconnect();
+    }
+  });
+});
+const heroStats = document.querySelector('.hero-stats');
+if (heroStats) observer.observe(heroStats);
+
+// ─── Particle Canvas ────────────────────────────────────────
+(function initParticles() {
+  const canvas = document.getElementById('particleCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+      r: Math.random() * 2 + 0.5, a: Math.random() * 0.5 + 0.1
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(100, 180, 255, ${p.a})`;
+      ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── Feature tabs ───────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ─── Trip style pills ───────────────────────────────────────
+document.querySelectorAll('.style-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.style-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+  });
+});
+document.querySelectorAll('.interest-pill').forEach(pill => {
+  pill.addEventListener('click', () => pill.classList.toggle('active'));
+});
+
+// ─── Hero Quick Ask ─────────────────────────────────────────
+function setHeroQuery(q) {
+  document.getElementById('heroQuery').value = q;
+  heroQuickAsk();
+}
+async function heroQuickAsk() {
+  const query = document.getElementById('heroQuery').value.trim();
+  if (!query) return;
+  const typingEl = document.getElementById('heroTypingMessage');
+  const responseEl = document.getElementById('heroResponseBubble');
+  typingEl.style.display = 'flex';
+  responseEl.style.display = 'none';
+  try {
+    const res = await fetch('/api/chat/message', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: query, session_id: 'hero-demo'})
+    });
+    const data = await res.json();
+    typingEl.style.display = 'none';
+    responseEl.style.display = 'block';
+    const text = data.message?.content || "Let me help you plan that trip!";
+    responseEl.innerHTML = simpleMarkdown(text.substring(0, 600) + (text.length > 600 ? '... <a href="/chat" class="text-primary">Read more →</a>' : ''));
+  } catch(e) {
+    typingEl.style.display = 'none';
+    responseEl.style.display = 'block';
+    responseEl.textContent = "Error connecting to AI. Please try the full chat.";
+  }
+}
+document.getElementById('heroQuery')?.addEventListener('keydown', e => { if (e.key === 'Enter') heroQuickAsk(); });
+
+// ─── Load Destinations ──────────────────────────────────────
+async function loadDestinations() {
+  try {
+    const res = await fetch('/api/destinations/?featured=true&per_page=8');
+    const data = await res.json();
+    const grid = document.getElementById('destinationsGrid');
+    if (!data.destinations || data.destinations.length === 0) {
+      grid.innerHTML = '<div class="col-12 text-center text-muted">No destinations found.</div>';
+      return;
+    }
+    const images = {
+      'Paris': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&h=280&fit=crop',
+      'Tokyo': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=400&h=280&fit=crop',
+      'Bali': 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&h=280&fit=crop',
+      'New York City': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=400&h=280&fit=crop',
+      'Santorini': 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=400&h=280&fit=crop',
+      'Maldives': 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=400&h=280&fit=crop',
+      'Barcelona': 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=400&h=280&fit=crop',
+      'Dubai': 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=400&h=280&fit=crop',
+      'India': 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=400&h=280&fit=crop',
+    };
+    grid.innerHTML = data.destinations.map(d => {
+      const img = images[d.name] || `https://source.unsplash.com/400x280/?${encodeURIComponent(d.name)},travel`;
+      const tags = (d.tags || []).slice(0,3).map(t => `<span class="dest-tag">${t}</span>`).join('');
+      return `
+        <div class="col-md-6 col-lg-3">
+          <div class="dest-card glass-card h-100" onclick="planTrip('${d.name}')">
+            <div class="dest-card-img">
+              <img src="${img}" alt="${d.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1488085061387-422e29b40080?w=400&h=280&fit=crop'"/>
+              ${d.is_trending ? '<span class="dest-trending-badge">🔥 Trending</span>' : ''}
+              <div class="dest-overlay">
+                <button class="dest-plan-btn" onclick="event.stopPropagation();planTrip('${d.name}')">Plan Trip →</button>
+              </div>
+            </div>
+            <div class="dest-card-body">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <h6 class="dest-name mb-0">${d.name}</h6>
+                <span class="dest-rating"><i class="bi bi-star-fill text-warning"></i>${d.safety_rating?.toFixed(1)}</span>
+              </div>
+              <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>${d.country}</small>
+              <p class="dest-desc mt-2">${d.short_description || ''}</p>
+              <div class="dest-tags">${tags}</div>
+              <div class="dest-meta mt-2">
+                <span><i class="bi bi-currency-rupee"></i>~Rs${formatRsBudget(d)}/day</span>
+                <span><i class="bi bi-calendar3 ms-2"></i>${d.best_time_to_visit || 'Year-round'}</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    console.error('Failed to load destinations:', e);
+  }
+}
+loadDestinations();
+
+// ─── Quick Trip Planner ─────────────────────────────────────
+function fillQuickTrip(dest, days, travelers, budget, style) {
+  document.getElementById('plannerDest').value = dest;
+  document.getElementById('plannerDays').value = days;
+  document.getElementById('plannerTravelers').value = travelers;
+  document.getElementById('plannerBudget').value = budget;
+  document.querySelectorAll('.style-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.style === style);
+  });
+  updatePlannerBudgetCurrency();
+}
+function planTrip(dest) {
+  document.getElementById('plannerDest').value = dest;
+  updatePlannerBudgetCurrency();
+  document.getElementById('planner').scrollIntoView({behavior:'smooth'});
+  document.getElementById('plannerDest').focus();
+}
+function formatRsBudget(d) {
+  const rates = {INR:1, USD:83, EUR:90, GBP:105, JPY:0.56, AED:23, AUD:55, IDR:0.005, MVR:5.4, ZAR:4.6, GEL:31, PEN:22};
+  const rate = rates[d.currency] || 83;
+  return Math.round((d.avg_budget_per_day || 0) * rate);
+}
+const indianPlannerDestinations = ['india','delhi','mumbai','goa','jaipur','agra','kerala','varanasi','bengaluru','bangalore','chennai','kolkata','hyderabad','pune'];
+function isIndianPlannerDestination(dest) {
+  const d = (dest || '').toLowerCase();
+  return indianPlannerDestinations.some(place => d.includes(place));
+}
+function getPlannerCurrency() { return 'INR'; }
+function getPlannerCurrencySymbol() {
+  return 'Rs';
+}
+function updatePlannerBudgetCurrency() {
+  document.getElementById('plannerBudgetLabel').textContent = '💰 Budget (Rs)';
+}
+document.getElementById('plannerDest')?.addEventListener('input', updatePlannerBudgetCurrency);
+updatePlannerBudgetCurrency();
+async function generateTripPlan() {
+  const dest = document.getElementById('plannerDest').value.trim();
+  const days = document.getElementById('plannerDays').value;
+  const travelers = document.getElementById('plannerTravelers').value;
+  const budget = document.getElementById('plannerBudget').value || 'Flexible';
+  const style = document.querySelector('.style-pill.active')?.dataset.style || 'balanced';
+  const interests = [...document.querySelectorAll('.interest-pill.active')].map(p => p.dataset.interest);
+  if (!dest) { showToast('Please enter a destination!', 'warning'); return; }
+
+  const btn = document.getElementById('generatePlanBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+  document.getElementById('plannerDefaultState').style.display = 'none';
+  document.getElementById('plannerResult').style.display = 'none';
+  document.getElementById('plannerLoadingState').style.display = 'flex';
+
+  // Animate processing steps
+  const steps = ['proc1','proc2','proc3','proc4'];
+  steps.forEach((id, i) => {
+    setTimeout(() => {
+      document.getElementById(id).querySelector('i').className = 'bi bi-check-circle-fill text-success';
+    }, i * 800);
+  });
+
+  try {
+    const res = await fetch('/api/chat/quick-plan', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({destination: dest, duration_days: parseInt(days), num_travelers: parseInt(travelers), budget, currency: getPlannerCurrency(), trip_type: style, interests})
+    });
+    const data = await res.json();
+    setTimeout(() => {
+      document.getElementById('plannerLoadingState').style.display = 'none';
+      document.getElementById('plannerResult').style.display = 'block';
+      document.getElementById('resultTitle').textContent = `${dest} — ${days}-Day Itinerary`;
+      document.getElementById('resultMeta').textContent = `${travelers} traveler(s) • ${style} style • Budget: ${getPlannerCurrencySymbol()}${budget}`;
+      document.getElementById('plannerMarkdown').innerHTML = simpleMarkdown(data.itinerary || '');
+    }, 3200);
+  } catch(e) {
+    document.getElementById('plannerLoadingState').style.display = 'none';
+    document.getElementById('plannerDefaultState').style.display = 'flex';
+    showToast('Error generating itinerary. Please try again.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-magic me-2"></i>Generate AI Itinerary';
+  }
+}
+function copyItinerary() {
+  const text = document.getElementById('plannerMarkdown').innerText;
+  navigator.clipboard.writeText(text).then(() => showToast('Itinerary copied!', 'success'));
+}
+function openFullChat() {
+  const dest = document.getElementById('plannerDest').value;
+  if (dest) localStorage.setItem('chatPreload', `Tell me more about my ${dest} trip plan`);
+  window.location = '/chat';
+}
+
+// ─── Newsletter ─────────────────────────────────────────────
+function subscribeNewsletter() {
+  const email = document.getElementById('newsletterEmail').value.trim();
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email address', 'warning'); return; }
+  showToast('🎉 You\'re subscribed! Welcome to the TravelAI community!', 'success');
+  document.getElementById('newsletterEmail').value = '';
+}
+
+// ─── Toast ──────────────────────────────────────────────────
+function showToast(message, type = 'info') {
+  const toastEl = document.getElementById('mainToast');
+  const toastMsg = document.getElementById('toastMessage');
+  const toastTitle = document.getElementById('toastTitle');
+  const icons = {success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️'};
+  toastTitle.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+  toastMsg.textContent = `${icons[type] || 'ℹ️'} ${message}`;
+  new bootstrap.Toast(toastEl, {delay: 4000}).show();
+}
+
+// ─── Markdown renderer ──────────────────────────────────────
+function simpleMarkdown(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^### (.+)$/gm, '<h5 class="mt-3 mb-1">$1</h5>')
+    .replace(/^## (.+)$/gm, '<h4 class="mt-4 mb-2">$1</h4>')
+    .replace(/^# (.+)$/gm, '<h3 class="mt-4 mb-2 gradient-text">$1</h3>')
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>\n?)+/gs, m => `<ul class="mb-2">${m}</ul>`)
+    .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+    .replace(/\n{2,}/g, '</p><p class="mb-2">')
+    .replace(/^([^<\n].+)$/gm, (_, l) => l.trim() ? `<p class="mb-1">${l}</p>` : '');
+}
+</script>
+</body>
+</html>

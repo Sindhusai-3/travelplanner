@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dashboard — TravelAI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg glass-nav fixed-top" id="mainNav">
+  <div class="container-xl">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <div class="brand-icon"><i class="bi bi-airplane-fill"></i></div>
+      <span class="brand-name">TravelAI</span>
+    </a>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <button class="btn-icon" id="themeToggle"><i class="bi bi-moon-stars-fill" id="themeIcon"></i></button>
+      <a href="/chat" class="btn btn-gradient btn-sm rounded-pill"><i class="bi bi-robot me-1"></i>Ask Aria</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dashboard-layout">
+  <!-- Sidebar nav -->
+  <aside class="dash-sidebar glass-card">
+    <div class="dash-user-info">
+      <div class="dash-avatar"><i class="bi bi-person-fill"></i></div>
+      <div>
+        <div class="fw-600 text-white" id="dashUserName">Traveler</div>
+        <small class="text-success">✓ Active Account</small>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a class="dash-nav-item active" href="/dashboard"><i class="bi bi-grid-fill"></i><span>Overview</span></a>
+      <a class="dash-nav-item" href="/trip-planner"><i class="bi bi-map-fill"></i><span>My Trips</span></a>
+      <a class="dash-nav-item" href="/chat"><i class="bi bi-robot"></i><span>AI Assistant</span></a>
+      <a class="dash-nav-item" href="/destinations"><i class="bi bi-globe2"></i><span>Destinations</span></a>
+      <a class="dash-nav-item" href="/budget"><i class="bi bi-wallet2"></i><span>Budget</span></a>
+      <a class="dash-nav-item" href="/explore/bookings"><i class="bi bi-ticket-perforated"></i><span>Bookings</span></a>
+      <a class="dash-nav-item" href="/explore/weather"><i class="bi bi-cloud-sun"></i><span>Weather</span></a>
+      <a class="dash-nav-item" href="/explore/profile"><i class="bi bi-person"></i><span>Profile</span></a>
+      <a class="dash-nav-item" href="/explore/settings"><i class="bi bi-gear"></i><span>Settings</span></a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <!-- Dashboard Header -->
+    <div class="dash-page-header">
+      <div>
+        <h2 class="dash-title">Welcome back! 👋</h2>
+        <p class="text-muted">Here's what's happening with your travel plans</p>
+      </div>
+      <div class="d-flex gap-3">
+        <button class="btn btn-outline-primary btn-sm rounded-pill" onclick="window.location='/chat'">
+          <i class="bi bi-magic me-2"></i>Plan with AI
+        </button>
+        <button class="btn btn-gradient btn-sm rounded-pill" onclick="window.location='/trip-planner'">
+          <i class="bi bi-plus-lg me-2"></i>New Trip
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card glass-card">
+          <div class="stat-icon bg-gradient-blue"><i class="bi bi-map-fill"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="totalTrips">0</div>
+            <div class="stat-label">Total Trips</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card glass-card">
+          <div class="stat-icon bg-gradient-green"><i class="bi bi-globe2"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="countriesVisited">0</div>
+            <div class="stat-label">Countries</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card glass-card">
+          <div class="stat-icon bg-gradient-orange"><i class="bi bi-wallet2"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="totalSpent">Rs0</div>
+            <div class="stat-label">Total Spent</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card glass-card">
+          <div class="stat-icon bg-gradient-purple"><i class="bi bi-robot"></i></div>
+          <div class="stat-info">
+            <div class="stat-value" id="aiChats">0</div>
+            <div class="stat-label">AI Chats</div>
+          </div>
+          <div class="stat-trend up"><i class="bi bi-arrow-up-right"></i> Active</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="row g-4">
+      <!-- Upcoming Trips -->
+      <div class="col-lg-8">
+        <div class="dash-section glass-card">
+          <div class="dash-section-header">
+            <h5><i class="bi bi-calendar3 me-2 text-primary"></i>My Trips</h5>
+            <a href="/trip-planner" class="btn btn-sm btn-outline-primary rounded-pill">+ New Trip</a>
+          </div>
+          <div id="tripsContainer">
+            <!-- Empty state -->
+            <div class="empty-state text-center py-5" id="tripsEmpty">
+              <div class="empty-icon"><i class="bi bi-map"></i></div>
+              <h6>No trips yet!</h6>
+              <p class="text-muted small">Start planning your first adventure with AI</p>
+              <a href="/trip-planner" class="btn btn-gradient btn-sm rounded-pill mt-2">Plan My First Trip</a>
+            </div>
+            <div id="tripsList" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div class="col-lg-4">
+        <!-- Quick Weather -->
+        <div class="dash-section glass-card mb-4">
+          <div class="dash-section-header">
+            <h6 class="mb-0"><i class="bi bi-cloud-sun me-2 text-warning"></i>Weather</h6>
+            <select id="weatherCitySelect" class="form-select form-select-sm glass-input" style="width:120px;" onchange="loadDashWeather()">
+              <option value="Paris">Paris</option>
+              <option value="Tokyo">Tokyo</option>
+              <option value="Bali">Bali</option>
+              <option value="Dubai">Dubai</option>
+              <option value="New York">New York</option>
+              <option value="Barcelona">Barcelona</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Mumbai">Mumbai</option>
+            </select>
+          </div>
+          <div id="dashWeatherCard" class="weather-dash-card">
+            <div class="text-center py-3"><div class="loading-spinner mx-auto"></div></div>
+          </div>
+        </div>
+
+        <!-- Currency Converter -->
+        <div class="dash-section glass-card mb-4">
+          <div class="dash-section-header">
+            <h6 class="mb-0"><i class="bi bi-currency-exchange me-2 text-success"></i>Currency</h6>
+          </div>
+          <div class="currency-widget">
+            <div class="row g-2 mb-2">
+              <div class="col-4"><input type="number" id="dashCurrAmt" class="form-control form-control-sm glass-input" value="100"/></div>
+              <div class="col-4"><select id="dashCurrFrom" class="form-select form-select-sm glass-input">
+                <option value="USD" selected>USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="JPY">JPY</option>
+                <option value="INR">INR</option>
+                <option value="AED">AED</option>
+                <option value="AUD">AUD</option>
+              </select></div>
+              <div class="col-4"><select id="dashCurrTo" class="form-select form-select-sm glass-input">
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="GBP">GBP</option>
+                <option value="JPY">JPY</option>
+                <option value="INR" selected>INR</option>
+                <option value="AED">AED</option>
+                <option value="AUD">AUD</option>
+              </select></div>
+            </div>
+            <button class="btn btn-sm btn-gradient w-100" onclick="dashConvert()">Convert</button>
+            <div id="dashCurrResult" class="text-center mt-2 fw-600 text-primary"></div>
+          </div>
+        </div>
+
+        <!-- Quick AI Actions -->
+        <div class="dash-section glass-card">
+          <div class="dash-section-header"><h6 class="mb-0"><i class="bi bi-robot me-2 text-purple"></i>Quick AI Actions</h6></div>
+          <div class="quick-actions-grid">
+            <a href="/chat" class="quick-action-btn"><i class="bi bi-map"></i><span>Plan Trip</span></a>
+            <a href="/chat" class="quick-action-btn"><i class="bi bi-bag"></i><span>Packing List</span></a>
+            <a href="/chat" class="quick-action-btn"><i class="bi bi-shield-check"></i><span>Visa Info</span></a>
+            <a href="/chat" class="quick-action-btn"><i class="bi bi-currency-dollar"></i><span>Budget Plan</span></a>
+            <a href="/chat" class="quick-action-btn"><i class="bi bi-building"></i><span>Hotels</span></a>
+            <a href="/chat" class="quick-action-btn"><i class="bi bi-airplane"></i><span>Flights</span></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expense Chart -->
+      <div class="col-lg-6">
+        <div class="dash-section glass-card">
+          <div class="dash-section-header">
+            <h5><i class="bi bi-pie-chart me-2 text-success"></i>Expense Breakdown</h5>
+          </div>
+          <div id="expenseChart" class="expense-donut-container">
+            <svg viewBox="0 0 200 200" class="donut-chart" id="donutSvg">
+              <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="30"/>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-total" id="donutTotal">Rs0</div>
+              <small class="text-muted">Total</small>
+            </div>
+          </div>
+          <div id="expenseLegend" class="expense-legend mt-3"></div>
+          <a href="/budget" class="btn btn-sm btn-outline-success w-100 mt-3 rounded-pill">View Full Budget</a>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="col-lg-6">
+        <div class="dash-section glass-card">
+          <div class="dash-section-header">
+            <h5><i class="bi bi-activity me-2 text-info"></i>Recent Activity</h5>
+          </div>
+          <div class="activity-feed" id="activityFeed">
+            <div class="activity-item">
+              <div class="activity-icon bg-gradient-blue"><i class="bi bi-robot"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">AI Chat Started</div>
+                <small class="text-muted">Asked about Tokyo trip planning</small>
+              </div>
+              <small class="text-muted">2m ago</small>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon bg-gradient-green"><i class="bi bi-map"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Trip Created</div>
+                <small class="text-muted">Paris Weekend Getaway</small>
+              </div>
+              <small class="text-muted">1h ago</small>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon bg-gradient-orange"><i class="bi bi-currency-dollar"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Expense Added</div>
+                <small class="text-muted">Flight tickets — Rs37500</small>
+              </div>
+              <small class="text-muted">3h ago</small>
+            </div>
+            <div class="activity-item">
+              <div class="activity-icon bg-gradient-purple"><i class="bi bi-star-fill"></i></div>
+              <div class="activity-content">
+                <div class="activity-title">Place Saved</div>
+                <small class="text-muted">Eiffel Tower, Paris</small>
+              </div>
+              <small class="text-muted">1d ago</small>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline-info w-100 mt-3 rounded-pill" onclick="window.location='/chat'">View AI Insights</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Theme
+const tt = document.getElementById('themeToggle'), ti = document.getElementById('themeIcon');
+let isDark = localStorage.getItem('theme') !== 'light';
+function applyTheme(d) { document.documentElement.setAttribute('data-theme',d?'dark':'light'); ti.className=d?'bi bi-moon-stars-fill':'bi bi-sun-fill'; localStorage.setItem('theme',d?'dark':'light'); }
+applyTheme(isDark); tt.addEventListener('click',()=>{isDark=!isDark;applyTheme(isDark);});
+
+// Navbar scroll
+window.addEventListener('scroll',()=>document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>50));
+
+// Load stats
+async function loadStats() {
+  try {
+    const token = localStorage.getItem('access_token');
+    if (token) {
+      const res = await fetch('/api/trips/stats', {headers:{'Authorization':`Bearer ${token}`}});
+      if (res.ok) {
+        const d = await res.json();
+        document.getElementById('totalTrips').textContent = d.total_trips || 0;
+        document.getElementById('countriesVisited').textContent = d.countries_visited || 0;
+      }
+      // Load trips
+      const tr = await fetch('/api/trips/', {headers:{'Authorization':`Bearer ${token}`}});
+      if (tr.ok) {
+        const td = await tr.json();
+        if (td.trips && td.trips.length > 0) {
+          document.getElementById('tripsEmpty').style.display = 'none';
+          document.getElementById('tripsList').style.display = 'block';
+          document.getElementById('tripsList').innerHTML = td.trips.slice(0,5).map(t => `
+            <div class="trip-list-item d-flex align-items-center gap-3 py-3 border-bottom border-secondary">
+              <div class="trip-list-icon bg-gradient-blue"><i class="bi bi-map"></i></div>
+              <div class="flex-1">
+                <div class="fw-600 text-white">${t.title}</div>
+                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>${t.destination} • ${t.duration_days || '?'} days</small>
+              </div>
+              <span class="trip-status-badge status-${t.status}">${t.status}</span>
+            </div>`).join('');
+        }
+        // Count chats
+        document.getElementById('aiChats').textContent = td.total || 0;
+      }
+    }
+  } catch(e) {}
+}
+loadStats();
+
+// Weather
+async function loadDashWeather() {
+  const city = document.getElementById('weatherCitySelect').value;
+  try {
+    const res = await fetch(`/api/weather/current?city=${encodeURIComponent(city)}`);
+    const data = await res.json();
+    const w = data.weather;
+    const wIcons = {'01d':'☀️','01n':'🌙','02d':'⛅','02n':'🌙','10d':'🌧️','10n':'🌧️','09d':'🌦️','04d':'☁️','13d':'❄️'};
+    const wIcon = wIcons[w.icon] || '🌤️';
+    document.getElementById('dashWeatherCard').innerHTML = `
+      <div class="weather-dash-inner">
+        <div class="weather-main-info">
+          <div class="weather-big-icon">${wIcon}</div>
+          <div>
+            <div class="weather-big-temp">${w.temp ? Math.round(w.temp) : '--'}°C</div>
+            <div class="text-white-50 small">${w.description || 'Clear'}</div>
+            <div class="text-muted" style="font-size:11px">${w.city || city}, ${w.country || ''}</div>
+          </div>
+        </div>
+        <div class="weather-details-row">
+          <div class="wd-item"><i class="bi bi-droplet text-info"></i>${w.humidity || '--'}%</div>
+          <div class="wd-item"><i class="bi bi-wind text-primary"></i>${w.wind_speed || '--'} m/s</div>
+          <div class="wd-item"><i class="bi bi-thermometer text-danger"></i>Feels ${w.feels_like ? Math.round(w.feels_like) : '--'}°</div>
+        </div>
+      </div>`;
+  } catch(e) {}
+}
+loadDashWeather();
+
+// Currency
+async function dashConvert() {
+  const amt = document.getElementById('dashCurrAmt').value;
+  const from = document.getElementById('dashCurrFrom').value;
+  const to = document.getElementById('dashCurrTo').value;
+  try {
+    const res = await fetch(`/api/weather/currency?base=${from}&target=${to}`);
+    const data = await res.json();
+    const result = (parseFloat(amt) * data.rate).toFixed(2);
+    document.getElementById('dashCurrResult').textContent = `${amt} ${from} = ${result} ${to}`;
+  } catch(e) {}
+}
+
+// Expense donut chart (real data from /api/expenses/, falls back to a sample if none yet)
+async function buildDonut() {
+  const colors = {
+    flights: '#6366f1', hotels: '#22c55e', food: '#f59e0b',
+    activities: '#ec4899', transport: '#14b8a6', shopping: '#a855f7',
+    misc: '#94a3b8'
+  };
+  let categories = [];
+  let total = 0;
+  let isRealData = false;
+
+  const token = localStorage.getItem('access_token');
+  if (token) {
+    try {
+      const res = await fetch('/api/expenses/', {headers:{'Authorization':`Bearer ${token}`}});
+      if (res.ok) {
+        const d = await res.json();
+        total = d.total || 0;
+        const byCategory = d.by_category || {};
+        document.getElementById('totalSpent').textContent = `Rs${total.toLocaleString()}`;
+        if (total > 0 && Object.keys(byCategory).length > 0) {
+          isRealData = true;
+          categories = Object.entries(byCategory).map(([label, amount]) => ({
+            label: label.charAt(0).toUpperCase() + label.slice(1),
+            value: Math.round((amount / total) * 100),
+            amount,
+            color: colors[label.toLowerCase()] || colors.misc,
+          }));
+        }
+      }
+    } catch (e) { /* fall through to sample data below */ }
+  }
+
+  if (!isRealData) {
+    // No expenses logged yet — show a clearly-labeled sample breakdown
+    categories = [
+      {label:'Flights', value:35, color:'#6366f1'},
+      {label:'Hotels', value:30, color:'#22c55e'},
+      {label:'Food', value:20, color:'#f59e0b'},
+      {label:'Activities', value:10, color:'#ec4899'},
+      {label:'Transport', value:5, color:'#14b8a6'},
+    ];
+    total = 0;
+  }
+
+  const svg = document.getElementById('donutSvg');
+  svg.querySelectorAll('path, circle:not(:first-child)').forEach(el => el.remove());
+  const chartTotal = categories.reduce((s, c) => s + c.value, 0);
+  let cum = 0;
+  const R = 80, cx = 100, cy = 100;
+  function toXY(angle, r) {
+    return [cx + r*Math.cos(angle), cy + r*Math.sin(angle)];
+  }
+  categories.forEach(cat => {
+    const start = (cum/chartTotal)*2*Math.PI - Math.PI/2;
+    const end = ((cum+cat.value)/chartTotal)*2*Math.PI - Math.PI/2;
+    const [x1,y1] = toXY(start, R);
+    const [x2,y2] = toXY(end, R);
+    const large = (cat.value/chartTotal) > 0.5 ? 1 : 0;
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', `M ${cx},${cy} L ${x1},${y1} A ${R},${R} 0 ${large},1 ${x2},${y2} Z`);
+    path.setAttribute('fill', cat.color);
+    path.setAttribute('opacity','0.85');
+    svg.appendChild(path);
+    cum += cat.value;
+  });
+  const hole = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  hole.setAttribute('cx', cx); hole.setAttribute('cy', cy); hole.setAttribute('r', '55');
+  hole.setAttribute('fill', 'var(--surface)');
+  svg.appendChild(hole);
+
+  document.getElementById('donutTotal').textContent = isRealData ? `Rs${total.toLocaleString()}` : 'Rs0';
+  document.getElementById('expenseLegend').innerHTML = categories.map(c =>
+    `<div class="legend-item"><span class="legend-dot" style="background:${c.color}"></span><span>${c.label}</span><span class="ms-auto text-muted">${c.value}%</span></div>`
+  ).join('') + (isRealData ? '' : '<div class="text-muted mt-2" style="font-size:12px">Sample data — add expenses in Budget to see your real breakdown</div>');
+}
+buildDonut();
+</script>
+</body>
+</html>
